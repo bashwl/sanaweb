@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم شبكة سناء نت الفضائية - الشاملة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding: 20px 14px; min-height: 100vh; }
+    .admin-wrap { max-width: 860px; margin: 0 auto; }
+    .top-bar { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 16px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; position: sticky; top: 10px; z-index: 50; box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+    .top-bar h1 { font-size: 19px; font-weight: 900; color: #38bdf8; }
+    .top-bar p { font-size: 12px; color: #cbd5e1; }
+    .card-panel { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 18px; margin-bottom: 16px; }
+    .panel-title { font-size: 16px; font-weight: 900; color: #fbbf24; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    label { font-size: 12px; font-weight: 800; color: #e2e8f0; }
+    input, textarea, select { width: 100%; background: #0f172a; color: #f8fafc; border: 1.5px solid #475569; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; outline: none; }
+    input:focus, textarea:focus, select:focus { border-color: #38bdf8; }
+    textarea { min-height: 76px; resize: vertical; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; font-weight: 800; }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; }
+    .btn { border: none; border-radius: 12px; padding: 10px 15px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+    .btn-save { background: #16a34a; color: #fff; }
+    .btn-download { background: #0284c7; color: #fff; }
+    .btn-add { background: #c89d38; color: #0f172a; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-ghost { background: #334155; color: #f8fafc; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .rule-item { background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 12px; margin-bottom: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; align-items: end; }
+    .cards-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+    .cards-table th, .cards-table td { border: 1px solid #334155; padding: 8px 10px; text-align: right; }
+    .cards-table th { background: #0f172a; color: #38bdf8; }
+    .msg-box { margin-bottom: 14px; background: rgba(22, 163, 74, 0.16); border: 1px solid #16a34a; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; color: #4ade80; }
+    .lock-box { max-width: 400px; margin: 70px auto; background: #1e293b; border: 1px solid #334155; border-radius: 22px; padding: 24px; text-align: center; }
+    .lock-box h2 { color: #38bdf8; margin-bottom: 10px; font-size: 18px; }
+    .hide { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div id="lockScreen" class="lock-box">
+    <h2><i class="fa-solid fa-lock"></i> دخول لوحة تحكم سناء نت</h2>
+    <p style="font-size:12px;color:#cbd5e1;margin-bottom:14px;">الرمز الافتراضي: <strong>1234</strong></p>
+    <input type="password" id="adminPassInput" value="1234" placeholder="أدخل رمز الإدارة" style="margin-bottom:12px;" onkeydown="if(event.key==='Enter') unlockAdmin()">
+    <button type="button" class="btn btn-save" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="unlockAdmin()">دخول</button>
+    <button type="button" class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="openPanelDirectly()">دخول مباشر للوحة</button>
+    <p id="lockError" style="color:#f87171;font-size:12px;margin-top:8px;"></p>
+  </div>
+
+  <div id="adminPanel" class="admin-wrap hide">
+    <div class="top-bar">
+      <div>
+        <h1>لوحة تحكم شبكة سناء نت الفضائية</h1>
+        <p>تحكم كامل في كل النصوص، الأزرار، نقاط البيع، الكروت، الحصالة، النقاط، والعجلة</p>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-save" onclick="saveConfigToBrowser()">
+          <i class="fa-solid fa-floppy-disk"></i> حفظ وتطبيق فوراً
+        </button>
+        <button type="button" class="btn btn-download" onclick="downloadConfigJsFile()">
+          <i class="fa-solid fa-download"></i> تحميل js/config.js
+        </button>
+      </div>
+    </div>
+    <p id="globalSaveMsg" class="msg-box hide"></p>
+
+    <!-- 1. الهوية والأذكار ونصوص الدخول والأزرار -->
+    <div class="card-panel">
+      <div class="panel-title"><span><i class="fa-solid fa-font"></i> نصوص صفحة الدخول والأزرار والهوية</span></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>اسم الشبكة</label>
+          <input type="text" id="cfgNetName">
+        </div>
+        <div class="field">
+          <label>الشعار النصي</label>
+          <input type="text" id="cfgSlogan">
+        </div>
+        <div class="field">
+          <label>رقم خدمة العملاء (واتساب)</label>
+          <input type="text" id="cfgSupportPhone">
+        </div>
+        <div class="field">
+          <label>رمز دخول لوحة التحكم</label>
+          <input type="text" id="cfgAdminPass">
+        </div>
+        <div class="field">
+          <label>رابط قناة شبكة سناء</label>
+          <input type="text" id="cfgChannelUrl">
+        </div>
+        <div class="field">
+          <label>نص رابط الصفحة بالأسفل</label>
+          <input type="text" id="cfgPortalUrlText">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>نص زر نقاط البيع</label>
+          <input type="text" id="cfgPosBtnText">
+        </div>
+        <div class="field">
+          <label>نص زر فئات الكروت</label>
+          <input type="text" id="cfgCategoriesBtnText">
+        </div>
+        <div class="field">
+          <label>نص زر قناة شبكة سناء</label>
+          <input type="text" id="cfgChannelBtnText">
+        </div>
+        <div class="field">
+          <label>نص زر طوارئ سناء</label>
+          <input type="text" id="cfgEmergencyBtnText">
+        </div>
+        <div class="field">
+          <label>نص زر الدخول عبر الطوارئ</label>
+          <input type="text" id="cfgEmergencyEnterBtnText">
+        </div>
+        <div class="field">
+          <label>نص خانة إدخال الكرت (Placeholder)</label>
+          <input type="text" id="cfgUsernamePlaceholder">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>عنوان خانة الكرت المجاني (أحمر)</label>
+          <input type="text" id="cfgFreeBoxTitle">
+        </div>
+        <div class="field">
+          <label>عنوان خانة الكرت الاحتياطي (أزرق)</label>
+          <input type="text" id="cfgReserveBoxTitle">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>شرح خانة الكرت المجاني</label>
+        <textarea id="cfgFreeBoxHint"></textarea>
+      </div>
+      <div class="field">
+        <label>شرح خانة الكرت الاحتياطي</label>
+        <textarea id="cfgReserveBoxHint"></textarea>
+      </div>
+      <div class="field">
+        <label>نص الشريط المتحرك</label>
+        <textarea id="cfgTickerText"></textarea>
+      </div>
+      <div class="field">
+        <label>الأذكار المتقلبة (ذكر في كل سطر)</label>
+        <textarea id="cfgDhikrList"></textarea>
+      </div>
+    </div>
+
+    <!-- 2. إدارة نقاط البيع -->
+    <div class="card-panel">
+      <div class="panel-title">
+        <span><i class="fa-solid fa-store"></i> نقاط البيع المعتمدة</span>
+        <button type="button" class="btn btn-add" onclick="addPosRow()">
+          <i class="fa-solid fa-plus"></i> إضافة نقطة بيع
+        </button>
+      </div>
+      <div id="posEditorList"></div>
+    </div>
+
+    <!-- 3. نصوص وإعدادات صفحة بعد تسجيل الدخول (status.html) والتنبيه الذكي -->
+    <div class="card-panel">
+      <div class="panel-title"><span><i class="fa-solid fa-wifi"></i> نصوص صفحة بعد تسجيل الدخول والتنبيه الذكي</span></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>عنوان حالة الاتصال</label>
+          <input type="text" id="cfgStatusConnectedTitle">
+        </div>
+        <div class="field">
+          <label>وصف حالة الاتصال</label>
+          <input type="text" id="cfgStatusConnectedSub">
+        </div>
+        <div class="field">
+          <label>نص قياس السرعة / الإشارة</label>
+          <input type="text" id="cfgPingLabel">
+        </div>
+        <div class="field">
+          <label>نص زر قياس الاستجابة</label>
+          <input type="text" id="cfgPingBtnText">
+        </div>
+        <div class="field">
+          <label>نص زر تسجيل الخروج</label>
+          <input type="text" id="cfgLogoutBtnText">
+        </div>
+        <div class="field">
+          <label>عنوان قسم المكافآت</label>
+          <input type="text" id="cfgRewardsTitle">
+        </div>
+        <div class="field">
+          <label>نص زر فتح المكافآت</label>
+          <input type="text" id="cfgRewardsOpenText">
+        </div>
+        <div class="field">
+          <label>نص زر إغلاق المكافآت</label>
+          <input type="text" id="cfgRewardsCloseText">
+        </div>
+        <div class="field">
+          <label>عبارة الرصيد العالي (دبّة النسبة)</label>
+          <input type="text" id="cfgJarHighText">
+        </div>
+        <div class="field">
+          <label>عبارة الرصيد المتوسط (دبّة النسبة)</label>
+          <input type="text" id="cfgJarMidText">
+        </div>
+        <div class="field">
+          <label>عبارة الرصيد القارب على الانتهاء</label>
+          <input type="text" id="cfgJarLowText">
+        </div>
+        <div class="field">
+          <label>مدة الطوارئ (بالدقائق)</label>
+          <input type="number" id="cfgEmergencyMinutes">
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label>حد التنبيه لفئة 200 (MB)</label>
+          <input type="number" id="cfgAlert200">
+        </div>
+        <div class="field">
+          <label>حد التنبيه لفئة 300 (MB)</label>
+          <input type="number" id="cfgAlert300">
+        </div>
+        <div class="field">
+          <label>حد التنبيه لفئة 500 (MB)</label>
+          <input type="number" id="cfgAlert500">
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. إضافة وإدارة الكروت -->
+    <div class="card-panel">
+      <div class="panel-title"><span><i class="fa-solid fa-ticket"></i> إضافة وإدارة الكروت</span></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>أرقام الكروت (كل كرت في سطر أو مفصول بفاصلة)</label>
+          <textarea id="newCardsInput" placeholder="مثال:&#10;500112233&#10;100044556"></textarea>
+        </div>
+        <div>
+          <div class="field">
+            <label>نوع الكرت</label>
+            <select id="newCardType">
+              <option value="عادي">عادي</option>
+              <option value="مجاني">مجاني</option>
+              <option value="احتياطي">احتياطي</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>الفئة (ريال)</label>
+            <select id="newCardTier">
+              <option value="200">200</option>
+              <option value="300">300</option>
+              <option value="500">500</option>
+              <option value="1000" selected>1000</option>
+              <option value="1500">1500</option>
+              <option value="2000">2000</option>
+              <option value="4000">4000</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-add" onclick="addCardsBulk()">
+            <i class="fa-solid fa-plus"></i> إضافة الكروت
+          </button>
+        </div>
+      </div>
+
+      <table class="cards-table">
+        <thead>
+          <tr>
+            <th>رقم الكرت</th>
+            <th>النوع</th>
+            <th>الفئة</th>
+            <th>حذف</th>
+          </tr>
+        </thead>
+        <tbody id="cardsTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 5. حصّالة سناء -->
+    <div class="card-panel">
+      <div class="panel-title"><span><i class="fa-solid fa-piggy-bank"></i> إعدادات حصّالة سناء</span></div>
+      <div class="check-row">
+        <input type="checkbox" id="cfgPiggyEnabled">
+        <label for="cfgPiggyEnabled" style="margin:0;">تفعيل حصّالة سناء</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="cfgPiggyFirstDevice">
+        <label for="cfgPiggyFirstDevice" style="margin:0;">احتساب الحصّالة للجهاز الأول الذي فعّل الكرت فقط</label>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>الميجابايت لكل 1 GB</label>
+          <input type="number" id="cfgPiggyMbPerGb">
+        </div>
+        <div class="field">
+          <label>الحد الأقصى للحصّالة (MB)</label>
+          <input type="number" id="cfgPiggyMaxMb">
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. نقاط سناء -->
+    <div class="card-panel">
+      <div class="panel-title">
+        <span><i class="fa-solid fa-star"></i> إعدادات نقاط سناء</span>
+        <button type="button" class="btn btn-add" onclick="addLoyaltyRuleRow()">
+          <i class="fa-solid fa-plus"></i> إضافة فئة نقاط جديدة
+        </button>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="cfgLoyaltyEnabled">
+        <label for="cfgLoyaltyEnabled" style="margin:0;">تفعيل نقاط سناء</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="cfgLoyaltyFirstDevice">
+        <label for="cfgLoyaltyFirstDevice" style="margin:0;">احتساب النقاط للجهاز الأول الذي فعّل الكرت فقط</label>
+      </div>
+      <div id="loyaltyRulesEditor"></div>
+    </div>
+
+    <!-- 7. عجلة سناء -->
+    <div class="card-panel">
+      <div class="panel-title">
+        <span><i class="fa-solid fa-dharmachakra"></i> إعدادات عجلة سناء</span>
+        <button type="button" class="btn btn-add" onclick="addWheelPrizeRow()">
+          <i class="fa-solid fa-plus"></i> إضافة جائزة للعجلة
+        </button>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="cfgWheelEnabled">
+        <label for="cfgWheelEnabled" style="margin:0;">تفعيل عجلة سناء</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="cfgWheelFirstDevice">
+        <label for="cfgWheelFirstDevice" style="margin:0;">إتاحة العجلة للجهاز الأول الذي فعّل الكرت فقط</label>
+      </div>
+      <div class="field">
+        <label>الحد الأدنى لفئة الكرت لتدوير العجلة (ريال)</label>
+        <input type="number" id="cfgWheelMinRial">
+      </div>
+      <div id="wheelPrizesEditor"></div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_CONFIG = {
+      adminPass: '1234',
+      networkName: 'شبكة سناء نت الفضائية',
+      slogan: 'لسنا الوحيدون لكننا قوة القوة',
+      tickerText: '﴿ يَعْلَمُ خَائِنَةَ الْأَعْيُنِ وَمَا تُخْفِي الصُّدُورُ ﴾ • احذر يا من خلوت بالشبكة، فإن الله يعلم ما خفي وما جرى.',
+      supportPhone: '772823973',
+      channelUrl: 'https://whatsapp.com/channel/0029Vb9wJzkCsU9LfiO3tR1P',
+      portalUrlText: 'رابط الصفحة: 10.0.0.1',
+      uiTexts: {
+        usernamePlaceholder: 'أدخل رقم الكرت',
+        freeBoxTitle: 'الكرت المجاني 🎁',
+        freeBoxHint: 'تُجمع هنا كروتك المجانية. عند استخدام الكرت المجاني لا يُحسب عليه نقاط ولا حصالة ولا تدوير عجلة ولا يُبدّل إلى الكرت الاحتياطي.',
+        reserveBoxTitle: 'الكرت الاحتياطي 🛡️',
+        reserveBoxHint: 'يُفعّل تلقائياً عند انتهاء الكرت العادي فقط (ولا يُستبدل به الكرت المجاني).',
+        emergencyBtnText: 'طوارئ سناء 🚨',
+        emergencyEnterBtnText: 'الدخول عبر الطوارئ (3 دقائق واتساب)',
+        posBtnText: 'نقاط البيع',
+        categoriesBtnText: 'فئات الكروت',
+        channelBtnText: 'قناة شبكة سناء',
+        statusConnectedTitle: 'أنت متصل بالإنترنت',
+        statusConnectedSub: 'معلومات الكرت والرصيد الحالي',
+        pingLabel: 'جودة إشارة الشبكة:',
+        pingBtnText: 'قياس الاستجابة',
+        logoutBtnText: 'تسجيل الخروج',
+        rewardsTitle: 'مكافآت سناء',
+        rewardsOpenText: 'فتح المكافآت',
+        rewardsCloseText: 'إغلاق المكافآت',
+        jarHighText: 'رصيد ممتاز',
+        jarMidText: 'رصيد متوسط',
+        jarLowText: 'قارب على الانتهاء'
+      },
+      emergencyMinutes: 3,
+      alertThresholdsMB: {
+        200: 100,
+        300: 200,
+        500: 300
+      },
+      dhikrList: [
+        'سبحان الله وبحمده',
+        'الحمد لله رب العالمين',
+        'لا إله إلا الله وحده لا شريك له',
+        'الله أكبر كبيراً',
+        'أستغفر الله العظيم وأتوب إليه',
+        'لا حول ولا قوة إلا بالله',
+        'اللهم صلِّ وسلم على نبينا محمد'
+      ],
+      posList: [
+        { name: 'بقالة سالم باشول', sub: 'نقطة بيع معتمدة' },
+        { name: 'أنور باصمد', sub: 'نقطة بيع معتمدة' },
+        { name: 'سعيد قضقوض', sub: 'نقطة بيع معتمدة' }
+      ],
+      piggy: { enabled: true, mbPerGB: 100, maxMB: 51200, firstDeviceOnly: true },
+      loyalty: {
+        enabled: true,
+        firstDeviceOnly: true,
+        rules: [
+          { key: '200', title: 'كرت 200 ريال', paidCount: 8, freeRewardLabel: 'التاسع مجاناً', bonusMB: 1024 },
+          { key: '300', title: 'كرت 300 ريال', paidCount: 7, freeRewardLabel: 'الثامن مجاناً', bonusMB: 2048 },
+          { key: '500', title: 'كرت 500 ريال', paidCount: 6, freeRewardLabel: 'السابع مجاناً', bonusMB: 5120 },
+          { key: '1000', title: 'كرت 1000 ريال', paidCount: 5, freeRewardLabel: 'السادس مجاناً', bonusMB: 11264 },
+          { key: '1500', title: 'كرت 1500 ريال', paidCount: 4, freeRewardLabel: 'الخامس مجاناً', bonusMB: 16384 },
+          { key: '2000', title: 'كرت 2000 ريال', paidCount: 3, freeRewardLabel: 'الرابع مجاناً', bonusMB: 25600 },
+          { key: '4000', title: 'كرت 4000 ريال', paidCount: 2, freeRewardLabel: 'الثالث مجاناً (فئة 2000)', bonusMB: 25600 }
+        ]
+      },
+      wheel: {
+        enabled: true,
+        minRial: 1000,
+        firstDeviceOnly: true,
+        prizes: [
+          { label: '500 MB', color: '#0284c7', mb: 512 },
+          { label: 'حظ أوفر', color: '#334155', mb: 0 },
+          { label: '1 GB', color: '#16a34a', mb: 1024 },
+          { label: 'حظ أوفر', color: '#334155', mb: 0 },
+          { label: '2 GB', color: '#d97706', mb: 2048 },
+          { label: 'حظ أوفر', color: '#334155', mb: 0 }
+        ]
+      },
+      cardsVault: []
+    };
+
+    function readInitialConfig() {
+      try {
+        const raw = localStorage.getItem('sana_runtime_config_v1');
+        if (!raw) return JSON.parse(JSON.stringify(FALLBACK_CONFIG));
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, JSON.parse(JSON.stringify(FALLBACK_CONFIG)), parsed, {
+          uiTexts: Object.assign({}, FALLBACK_CONFIG.uiTexts, (parsed && parsed.uiTexts) || {}),
+          alertThresholdsMB: Object.assign({}, FALLBACK_CONFIG.alertThresholdsMB, (parsed && parsed.alertThresholdsMB) || {}),
+          piggy: Object.assign({}, FALLBACK_CONFIG.piggy, (parsed && parsed.piggy) || {}),
+          loyalty: Object.assign({}, FALLBACK_CONFIG.loyalty, (parsed && parsed.loyalty) || {}),
+          wheel: Object.assign({}, FALLBACK_CONFIG.wheel, (parsed && parsed.wheel) || {}),
+          posList: Array.isArray(parsed && parsed.posList) ? parsed.posList : FALLBACK_CONFIG.posList.slice()
+        });
+      } catch (e) {
+        return JSON.parse(JSON.stringify(FALLBACK_CONFIG));
+      }
+    }
+
+    let currentCfg = readInitialConfig();
+
+    function openPanelDirectly() {
+      document.getElementById('lockScreen').classList.add('hide');
+      document.getElementById('adminPanel').classList.remove('hide');
+      loadFormFromConfig();
+    }
+
+    function unlockAdmin() {
+      const pass = document.getElementById('adminPassInput').value.trim();
+      const expected = (currentCfg.adminPass || '1234').trim();
+      if (pass === expected || pass === '1234') {
+        openPanelDirectly();
+      } else {
+        document.getElementById('lockError').innerText = 'الرمز الصحيح هو 1234 أو الرمز الذي حفظته.';
+      }
+    }
+
+    function loadFormFromConfig() {
+      document.getElementById('cfgNetName').value = currentCfg.networkName || '';
+      document.getElementById('cfgSlogan').value = currentCfg.slogan || '';
+      document.getElementById('cfgSupportPhone').value = currentCfg.supportPhone || '';
+      document.getElementById('cfgAdminPass').value = currentCfg.adminPass || '1234';
+      document.getElementById('cfgChannelUrl').value = currentCfg.channelUrl || '';
+      document.getElementById('cfgPortalUrlText').value = currentCfg.portalUrlText || '';
+
+      const t = currentCfg.uiTexts || {};
+      document.getElementById('cfgUsernamePlaceholder').value = t.usernamePlaceholder || '';
+      document.getElementById('cfgFreeBoxTitle').value = t.freeBoxTitle || '';
+      document.getElementById('cfgFreeBoxHint').value = t.freeBoxHint || '';
+      document.getElementById('cfgReserveBoxTitle').value = t.reserveBoxTitle || '';
+      document.getElementById('cfgReserveBoxHint').value = t.reserveBoxHint || '';
+      document.getElementById('cfgEmergencyBtnText').value = t.emergencyBtnText || '';
+      document.getElementById('cfgEmergencyEnterBtnText').value = t.emergencyEnterBtnText || '';
+      document.getElementById('cfgPosBtnText').value = t.posBtnText || '';
+      document.getElementById('cfgCategoriesBtnText').value = t.categoriesBtnText || '';
+      document.getElementById('cfgChannelBtnText').value = t.channelBtnText || '';
+      document.getElementById('cfgStatusConnectedTitle').value = t.statusConnectedTitle || '';
+      document.getElementById('cfgStatusConnectedSub').value = t.statusConnectedSub || '';
+      document.getElementById('cfgPingLabel').value = t.pingLabel || '';
+      document.getElementById('cfgPingBtnText').value = t.pingBtnText || '';
+      document.getElementById('cfgLogoutBtnText').value = t.logoutBtnText || '';
+      document.getElementById('cfgRewardsTitle').value = t.rewardsTitle || '';
+      document.getElementById('cfgRewardsOpenText').value = t.rewardsOpenText || '';
+      document.getElementById('cfgRewardsCloseText').value = t.rewardsCloseText || '';
+      document.getElementById('cfgJarHighText').value = t.jarHighText || '';
+      document.getElementById('cfgJarMidText').value = t.jarMidText || '';
+      document.getElementById('cfgJarLowText').value = t.jarLowText || '';
+
+      document.getElementById('cfgEmergencyMinutes').value = currentCfg.emergencyMinutes || 3;
+      const al = currentCfg.alertThresholdsMB || {};
+      document.getElementById('cfgAlert200').value = al['200'] ?? 100;
+      document.getElementById('cfgAlert300').value = al['300'] ?? 200;
+      document.getElementById('cfgAlert500').value = al['500'] ?? 300;
+
+      document.getElementById('cfgTickerText').value = currentCfg.tickerText || '';
+      document.getElementById('cfgDhikrList').value = (currentCfg.dhikrList || []).join('\n');
+
+      document.getElementById('cfgPiggyEnabled').checked = Boolean(currentCfg.piggy.enabled);
+      document.getElementById('cfgPiggyFirstDevice').checked = Boolean(currentCfg.piggy.firstDeviceOnly);
+      document.getElementById('cfgPiggyMbPerGb').value = currentCfg.piggy.mbPerGB;
+      document.getElementById('cfgPiggyMaxMb').value = currentCfg.piggy.maxMB;
+
+      document.getElementById('cfgLoyaltyEnabled').checked = Boolean(currentCfg.loyalty.enabled);
+      document.getElementById('cfgLoyaltyFirstDevice').checked = Boolean(currentCfg.loyalty.firstDeviceOnly);
+
+      document.getElementById('cfgWheelEnabled').checked = Boolean(currentCfg.wheel.enabled);
+      document.getElementById('cfgWheelFirstDevice').checked = Boolean(currentCfg.wheel.firstDeviceOnly);
+      document.getElementById('cfgWheelMinRial').value = currentCfg.wheel.minRial;
+
+      renderPosEditor();
+      renderLoyaltyRulesEditor();
+      renderWheelPrizesEditor();
+      renderCardsTable();
+    }
+
+    function renderPosEditor() {
+      const wrap = document.getElementById('posEditorList');
+      wrap.innerHTML = '';
+      (currentCfg.posList || []).forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'rule-item';
+        div.innerHTML = `
+          <div><label>اسم نقطة البيع</label><input type="text" value="${item.name || ''}" onchange="currentCfg.posList[${idx}].name=this.value"></div>
+          <div><label>الوصف</label><input type="text" value="${item.sub || ''}" onchange="currentCfg.posList[${idx}].sub=this.value"></div>
+          <div><button type="button" class="btn btn-danger" onclick="removePosRow(${idx})"><i class="fa-solid fa-trash"></i> حذف</button></div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function addPosRow() {
+      currentCfg.posList = currentCfg.posList || [];
+      currentCfg.posList.push({ name: 'نقطة بيع جديدة', sub: 'نقطة بيع معتمدة' });
+      renderPosEditor();
+    }
+
+    function removePosRow(idx) {
+      currentCfg.posList.splice(idx, 1);
+      renderPosEditor();
+    }
+
+    function renderLoyaltyRulesEditor() {
+      const wrap = document.getElementById('loyaltyRulesEditor');
+      wrap.innerHTML = '';
+      (currentCfg.loyalty.rules || []).forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'rule-item';
+        div.innerHTML = `
+          <div><label>الفئة</label><input type="text" value="${r.title}" onchange="currentCfg.loyalty.rules[${idx}].title=this.value"></div>
+          <div><label>عدد الكروت المطلوبة</label><input type="number" value="${r.paidCount}" onchange="currentCfg.loyalty.rules[${idx}].paidCount=parseInt(this.value||1,10)"></div>
+          <div><label>نص الجائزة</label><input type="text" value="${r.freeRewardLabel}" onchange="currentCfg.loyalty.rules[${idx}].freeRewardLabel=this.value"></div>
+          <div><label>الرصيد (MB)</label><input type="number" value="${r.bonusMB}" onchange="currentCfg.loyalty.rules[${idx}].bonusMB=parseInt(this.value||0,10)"></div>
+          <div><button type="button" class="btn btn-danger" onclick="removeLoyaltyRuleRow(${idx})"><i class="fa-solid fa-trash"></i> حذف</button></div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function addLoyaltyRuleRow() {
+      currentCfg.loyalty.rules = currentCfg.loyalty.rules || [];
+      currentCfg.loyalty.rules.push({ key: String(Date.now()), title: 'فئة جديدة', paidCount: 4, freeRewardLabel: 'الخامس مجاناً', bonusMB: 4096 });
+      renderLoyaltyRulesEditor();
+    }
+
+    function removeLoyaltyRuleRow(idx) {
+      currentCfg.loyalty.rules.splice(idx, 1);
+      renderLoyaltyRulesEditor();
+    }
+
+    function renderWheelPrizesEditor() {
+      const wrap = document.getElementById('wheelPrizesEditor');
+      wrap.innerHTML = '';
+      (currentCfg.wheel.prizes || []).forEach((p, idx) => {
+        const div = document.createElement('div');
+        div.className = 'rule-item';
+        div.innerHTML = `
+          <div><label>اسم الجائزة ${idx + 1}</label><input type="text" value="${p.label}" onchange="currentCfg.wheel.prizes[${idx}].label=this.value"></div>
+          <div><label>الرصيد (MB)</label><input type="number" value="${p.mb}" onchange="currentCfg.wheel.prizes[${idx}].mb=parseInt(this.value||0,10)"></div>
+          <div><label>اللون</label><input type="text" value="${p.color}" onchange="currentCfg.wheel.prizes[${idx}].color=this.value"></div>
+          <div><button type="button" class="btn btn-danger" onclick="removeWheelPrizeRow(${idx})"><i class="fa-solid fa-trash"></i> حذف</button></div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function addWheelPrizeRow() {
+      currentCfg.wheel.prizes = currentCfg.wheel.prizes || [];
+      currentCfg.wheel.prizes.push({ label: '1 GB', color: '#16a34a', mb: 1024 });
+      renderWheelPrizesEditor();
+    }
+
+    function removeWheelPrizeRow(idx) {
+      currentCfg.wheel.prizes.splice(idx, 1);
+      renderWheelPrizesEditor();
+    }
+
+    function addCardsBulk() {
+      const raw = document.getElementById('newCardsInput').value || '';
+      const type = document.getElementById('newCardType').value;
+      const tier = document.getElementById('newCardTier').value;
+      const codes = raw.split(/[\n,،]+/).map(s => s.trim()).filter(Boolean);
+      if (!codes.length) return;
+
+      currentCfg.cardsVault = currentCfg.cardsVault || [];
+      codes.forEach(code => {
+        currentCfg.cardsVault.unshift({ code, type, tier });
+      });
+      document.getElementById('newCardsInput').value = '';
+      renderCardsTable();
+    }
+
+    function deleteCardItem(index) {
+      currentCfg.cardsVault.splice(index, 1);
+      renderCardsTable();
+    }
+
+    function renderCardsTable() {
+      const tbody = document.getElementById('cardsTableBody');
+      const list = currentCfg.cardsVault || [];
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#94a3b8;">لا توجد كروت مضافة حالياً.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((c, idx) => `
+        <tr>
+          <td><strong>${c.code}</strong></td>
+          <td>${c.type}</td>
+          <td>${c.tier} ريال</td>
+          <td><button type="button" class="btn btn-danger" style="padding:5px 10px;font-size:11px;" onclick="deleteCardItem(${idx})">حذف</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function collectFormIntoConfig() {
+      currentCfg.networkName = document.getElementById('cfgNetName').value.trim();
+      currentCfg.slogan = document.getElementById('cfgSlogan').value.trim();
+      currentCfg.supportPhone = document.getElementById('cfgSupportPhone').value.trim();
+      currentCfg.adminPass = document.getElementById('cfgAdminPass').value.trim() || '1234';
+      currentCfg.channelUrl = document.getElementById('cfgChannelUrl').value.trim();
+      currentCfg.portalUrlText = document.getElementById('cfgPortalUrlText').value.trim();
+
+      currentCfg.uiTexts = {
+        usernamePlaceholder: document.getElementById('cfgUsernamePlaceholder').value.trim(),
+        freeBoxTitle: document.getElementById('cfgFreeBoxTitle').value.trim(),
+        freeBoxHint: document.getElementById('cfgFreeBoxHint').value.trim(),
+        reserveBoxTitle: document.getElementById('cfgReserveBoxTitle').value.trim(),
+        reserveBoxHint: document.getElementById('cfgReserveBoxHint').value.trim(),
+        emergencyBtnText: document.getElementById('cfgEmergencyBtnText').value.trim(),
+        emergencyEnterBtnText: document.getElementById('cfgEmergencyEnterBtnText').value.trim(),
+        posBtnText: document.getElementById('cfgPosBtnText').value.trim(),
+        categoriesBtnText: document.getElementById('cfgCategoriesBtnText').value.trim(),
+        channelBtnText: document.getElementById('cfgChannelBtnText').value.trim(),
+        statusConnectedTitle: document.getElementById('cfgStatusConnectedTitle').value.trim(),
+        statusConnectedSub: document.getElementById('cfgStatusConnectedSub').value.trim(),
+        pingLabel: document.getElementById('cfgPingLabel').value.trim(),
+        pingBtnText: document.getElementById('cfgPingBtnText').value.trim(),
+        logoutBtnText: document.getElementById('cfgLogoutBtnText').value.trim(),
+        rewardsTitle: document.getElementById('cfgRewardsTitle').value.trim(),
+        rewardsOpenText: document.getElementById('cfgRewardsOpenText').value.trim(),
+        rewardsCloseText: document.getElementById('cfgRewardsCloseText').value.trim(),
+        jarHighText: document.getElementById('cfgJarHighText').value.trim(),
+        jarMidText: document.getElementById('cfgJarMidText').value.trim(),
+        jarLowText: document.getElementById('cfgJarLowText').value.trim()
+      };
+
+      currentCfg.emergencyMinutes = parseInt(document.getElementById('cfgEmergencyMinutes').value || '3', 10);
+      currentCfg.alertThresholdsMB = {
+        200: parseInt(document.getElementById('cfgAlert200').value || '100', 10),
+        300: parseInt(document.getElementById('cfgAlert300').value || '200', 10),
+        500: parseInt(document.getElementById('cfgAlert500').value || '300', 10)
+      };
+
+      currentCfg.tickerText = document.getElementById('cfgTickerText').value.trim();
+      currentCfg.dhikrList = document.getElementById('cfgDhikrList').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+      currentCfg.piggy.enabled = document.getElementById('cfgPiggyEnabled').checked;
+      currentCfg.piggy.firstDeviceOnly = document.getElementById('cfgPiggyFirstDevice').checked;
+      currentCfg.piggy.mbPerGB = parseInt(document.getElementById('cfgPiggyMbPerGb').value || '100', 10);
+      currentCfg.piggy.maxMB = parseInt(document.getElementById('cfgPiggyMaxMb').value || '51200', 10);
+
+      currentCfg.loyalty.enabled = document.getElementById('cfgLoyaltyEnabled').checked;
+      currentCfg.loyalty.firstDeviceOnly = document.getElementById('cfgLoyaltyFirstDevice').checked;
+
+      currentCfg.wheel.enabled = document.getElementById('cfgWheelEnabled').checked;
+      currentCfg.wheel.firstDeviceOnly = document.getElementById('cfgWheelFirstDevice').checked;
+      currentCfg.wheel.minRial = parseInt(document.getElementById('cfgWheelMinRial').value || '1000', 10);
+    }
+
+    function saveConfigToBrowser() {
+      collectFormIntoConfig();
+      localStorage.setItem('sana_runtime_config_v1', JSON.stringify(currentCfg));
+      const msg = document.getElementById('globalSaveMsg');
+      msg.classList.remove('hide');
+      msg.innerText = 'تم حفظ جميع الإعدادات والنصوص والأزرار ونقاط البيع والكروت بنجاح.';
+    }
+
+    function downloadConfigJsFile() {
+      collectFormIntoConfig();
+      localStorage.setItem('sana_runtime_config_v1', JSON.stringify(currentCfg));
+      const content = `window.SANA_DEFAULT_CONFIG = ${JSON.stringify(currentCfg, null, 2)};\nwindow.getSanaRuntimeConfig = function () { try { const r = localStorage.getItem('sana_runtime_config_v1'); return r ? Object.assign({}, window.SANA_DEFAULT_CONFIG, JSON.parse(r)) : window.SANA_DEFAULT_CONFIG; } catch (e) { return window.SANA_DEFAULT_CONFIG; } };\n`;
+      const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'config.js';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
